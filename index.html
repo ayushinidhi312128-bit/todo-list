@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Todo List</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    width: 100%;
+    max-width: 450px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1 {
+    text-align: center;
+    color: #5542a5;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: gray;
+    margin-bottom: 25px;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    outline: none;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.add-btn {
+    background: #6654c5;
+    color: white;
+}
+
+.stats {
+    display: flex;
+    justify-content: space-between;
+    margin: 25px 0;
+    color: #555;
+    font-size: 13px;
+    gap: 8px;
+}
+
+.task {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f5f4fb;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+}
+
+.task span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+.completed {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.delete-btn {
+    background: #ffdddd;
+    color: #d33;
+}
+
+.empty {
+    text-align: center;
+    color: gray;
+    padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>✨ My Todo List</h1>
+    <p class="subtitle">Plan your day, achieve your goals!</p>
+
+    <div class="input-area">
+        <input type="text" id="taskInput"
+        placeholder="Enter your task...">
+
+        <button class="add-btn" onclick="addTask()">
+            Add +
+        </button>
+    </div>
+
+    <div class="stats">
+        <span>Total: <b id="total">0</b></span>
+        <span>Done: <b id="done">0</b></span>
+        <span>Pending: <b id="pending">0</b></span>
+    </div>
+
+    <div id="taskList"></div>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    let input = document.getElementById("taskInput");
+    let taskText = input.value.trim();
+
+    if (taskText === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: taskText,
+        completed: false
+    });
+
+    input.value = "";
+    saveTasks();
+    displayTasks();
+}
+
+function toggleTask(index) {
+    tasks[index].completed = !tasks[index].completed;
+    saveTasks();
+    displayTasks();
+}
+
+function deleteTask(index) {
+    tasks.splice(index, 1);
+    saveTasks();
+    displayTasks();
+}
+
+function displayTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+
+    if (tasks.length === 0) {
+        list.innerHTML = '<p class="empty">No tasks yet. Add one!</p>';
+    }
+
+    tasks.forEach((task, index) => {
+        let div = document.createElement("div");
+        div.className = "task";
+
+        let checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = task.completed;
+        checkbox.addEventListener("change", () => toggleTask(index));
+
+        let span = document.createElement("span");
+        span.textContent = task.text;
+
+        if (task.completed) {
+            span.classList.add("completed");
+        }
+
+        let deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.addEventListener("click", () => deleteTask(index));
+
+        div.appendChild(checkbox);
+        div.appendChild(span);
+        div.appendChild(deleteBtn);
+
+        list.appendChild(div);
+    });
+
+    document.getElementById("total").textContent = tasks.length;
+
+    let completedCount = tasks.filter(t => t.completed).length;
+
+    document.getElementById("done").textContent = completedCount;
+
+    document.getElementById("pending").textContent =
+        tasks.length - completedCount;
+}
+
+document.getElementById("taskInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        addTask();
+    }
+});
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
